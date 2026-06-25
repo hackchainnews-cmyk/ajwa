@@ -1,0 +1,304 @@
+# admin/config.yml
+# ================================================================
+# Ajwa Organics — Decap CMS configuration
+#
+# Backend: DecapBridge (not Netlify Identity / git-gateway — those
+# are deprecated). DecapBridge gives the client email/password or
+# Google login with no GitHub account and no Netlify dependency.
+#
+# To activate:
+#   1. Create a site at https://app.decapbridge.com
+#   2. Connect your GitHub repo and note the site-id
+#   3. Replace <site-id> below with the actual ID
+#   4. Invite the client via the DecapBridge dashboard
+# ================================================================
+
+backend:
+  name: git-gateway
+  repo: <owner>/<repo>           # e.g. salar-dev/ajwa-organics-site
+  branch: main
+  identity_url: https://auth.decapbridge.com/sites/<site-id>
+  gateway_url: https://gateway.decapbridge.com
+
+# ----------------------------------------------------------------
+# MEDIA LIBRARY
+# Uploaded images land in assets/images/products/ inside the repo.
+# 11ty's assets passthrough copy serves the entire assets/ tree, so
+# these files are available at /assets/images/products/<filename>
+# on every build — no extra step required.
+#
+# When the client uploads a product photo in Decap, the `image`
+# widget stores the public_folder path (e.g. /assets/images/products/
+# honey-jar.jpg). That value is what goes into products.json and
+# what the <img src="…"> in product-card.njk renders.
+# ----------------------------------------------------------------
+media_folder: "assets/images/products"
+public_folder: "/assets/images/products"
+
+publish_mode: editorial_workflow
+
+# ----------------------------------------------------------------
+# COLLECTIONS
+# ----------------------------------------------------------------
+collections:
+
+  # ── PRODUCTS ─────────────────────────────────────────────────
+  # Single JSON file that is the source of truth for all product data.
+  # The client edits individual product entries via the list widget.
+  # On save, Decap commits the updated products.json → Cloudflare
+  # Pages triggers a build → the change goes live automatically.
+  #
+  # Client-controlled levers (no developer involvement):
+  #   • featured  → boolean toggle → shows/hides on homepage immediately
+  #   • price / originalPrice → set/clear sale pricing per size
+  # ──────────────────────────────────────────────────────────────
+  - name: "products"
+    label: "Products"
+    files:
+      - name: "all_products"
+        label: "Product Catalog"
+        file: "content/products.json"
+        description: "All products. Toggle 'Featured' to show a product on the homepage. Set 'Sale Price' to add a crossed-out original price; leave blank if not on sale."
+
+        # Decap CMS does not support top-level JSON arrays natively.
+        # The format below wraps the array in a list widget. This
+        # requires products.json to be a JSON object:
+        #   { "products": [ … ] }
+        # rather than a bare array [ … ].
+        #
+        # ⚠ ACTION REQUIRED: change content/products.json from [ … ]
+        # to { "products": [ … ] } and update src/_data/products.js
+        # to return JSON.parse(…).products (see README §CMS Setup).
+        #
+        # The 11ty passthrough copy must also emit the bare array to
+        # _site/products.json for cart.js. See README for the exact
+        # one-line fix in .eleventy.js.
+
+        fields:
+          - label: "Products"
+            name: "products"
+            widget: "list"
+            label_singular: "Product"
+            summary: "{{fields.name}} — {{fields.category}}"
+            minimize_collapsed: true
+            fields:
+              - label: "Product ID"
+                name: "id"
+                widget: "string"
+                required: true
+                hint: "Unique, lowercase, no spaces — used in CSS class names and cart keys. e.g. 'honey', 'coconut-raw'. Do not change after launch."
+
+              - label: "Product Name"
+                name: "name"
+                widget: "string"
+                required: true
+                hint: "The full display name shown on all cards and in WhatsApp order messages."
+
+              - label: "Description"
+                name: "description"
+                widget: "text"
+                required: true
+                hint: "One or two sentences shown under the product name on the card."
+
+              - label: "Product Image"
+                name: "image"
+                widget: "image"
+                required: false
+                hint: "Strongly recommended for any new product — a card without a photo falls back to a generic icon, which looks noticeably weaker than a real photo in the grid. The three original products (honey/coconut/mustard) use built-in SVG illustrations and can leave this blank. Upload a square JPG or PNG, at least 600×600px."
+                allow_multiple: false
+
+              - label: "Badge Label"
+                name: "badge"
+                widget: "string"
+                required: false
+                default: ""
+                hint: "Short label shown in the top-left corner of the card, e.g. 'Best Seller', 'Cold-Pressed', 'New'. Leave blank for no badge."
+
+              - label: "Badge Style"
+                name: "badgeClass"
+                widget: "select"
+                required: false
+                options:
+                  - { label: "Default (green)", value: "" }
+                  - { label: "Honey (amber)", value: "honey" }
+                  - { label: "Mustard (dark)", value: "mustard" }
+                  - { label: "Coconut (sage)", value: "coconut" }
+                hint: "Controls the badge background colour. Leave as Default for most products."
+                default: ""
+
+              - label: "Category"
+                name: "category"
+                widget: "string"
+                required: true
+                hint: "Use 'honey' or 'oil' to match existing filter pills. Type a new value (e.g. 'spices') to create a brand-new category — its filter pill appears on the Products page automatically on the next build, and the label map in .eleventy.js will title-case it automatically."
+
+              - label: "In Stock"
+                name: "inStock"
+                widget: "boolean"
+                default: true
+                hint: "Uncheck to mark this product as out of stock. The card still appears but the buy button is disabled."
+
+              - label: "Featured on Homepage"
+                name: "featured"
+                widget: "boolean"
+                default: false
+                hint: "Toggle ON to show this product in the Featured section on the homepage. Toggle OFF to remove it. Takes effect on the next Cloudflare Pages build — no other step needed."
+
+              - label: "Sizes & Pricing"
+                name: "sizes"
+                widget: "list"
+                label_singular: "Size"
+                summary: "{{fields.size}} — Rs. {{fields.price}}"
+                min: 1
+                fields:
+                  - label: "Size / Variant"
+                    name: "size"
+                    widget: "string"
+                    required: true
+                    hint: "e.g. '250g', '500ml', '1L', '1kg'"
+
+                  - label: "Price (PKR)"
+                    name: "price"
+                    widget: "number"
+                    required: true
+                    value_type: "int"
+                    min: 1
+                    hint: "The current selling price in Pakistani Rupees."
+
+                  - label: "Original Price (PKR) — leave blank if not on sale"
+                    name: "originalPrice"
+                    widget: "number"
+                    required: false
+                    value_type: "int"
+                    hint: "Set this to the original price to show a crossed-out 'was' price and a Sale badge. Leave blank to show no sale pricing for this size."
+
+              - label: "SVG Icon ID (built-in illustrations only)"
+                name: "icon"
+                widget: "string"
+                required: false
+                default: ""
+                hint: "Leave blank for products with a photo. Only used for the three original products that have hand-built SVG illustrations in the sprite (icon-honey-jar, icon-coconut-oil, icon-mustard-oil)."
+
+  # ── SITE SETTINGS ────────────────────────────────────────────
+  # Singleton — one set of site-wide values.
+  # Client-controlled levers:
+  #   • freeDeliveryThreshold / deliveryFee → checkout math
+  #   • announcementText → the announcement banner copy
+  #   • whatsappNumber → all WhatsApp links site-wide
+  # ──────────────────────────────────────────────────────────────
+  - name: "settings"
+    label: "Site Settings"
+    files:
+      - name: "site_config"
+        label: "General Settings"
+        file: "content/site.json"
+        description: "Site-wide configuration. Changes here take effect on the next build."
+        fields:
+          - label: "WhatsApp Number"
+            name: "whatsappNumber"
+            widget: "string"
+            required: true
+            hint: "International format without the '+' — e.g. 923093093535 for +92 309 3093535. Used in all WhatsApp links and the order dispatcher."
+
+          - label: "Free Delivery Threshold (PKR)"
+            name: "freeDeliveryThreshold"
+            widget: "number"
+            required: true
+            value_type: "int"
+            min: 0
+            hint: "Orders at or above this total get free delivery. Used in the checkout progress meter and delivery fee calculation."
+
+          - label: "Delivery Fee (PKR)"
+            name: "deliveryFee"
+            widget: "number"
+            required: true
+            value_type: "int"
+            min: 0
+            hint: "Flat delivery fee applied to orders below the free delivery threshold."
+
+          - label: "Announcement Banner Text"
+            name: "announcementText"
+            widget: "string"
+            required: false
+            hint: "The text shown in the coloured bar at the very top of every page. HTML allowed (e.g. <strong>bold</strong>). Leave blank to hide the bar."
+
+          - label: "Instagram URL"
+            name: "social.instagram"
+            widget: "string"
+            required: false
+            hint: "Full URL, e.g. https://instagram.com/ajwaorganics. Leave blank to hide the icon."
+
+          - label: "Facebook URL"
+            name: "social.facebook"
+            widget: "string"
+            required: false
+            hint: "Full URL, e.g. https://facebook.com/ajwaorganics. Leave blank to hide the icon."
+
+          - label: "YouTube URL"
+            name: "social.youtube"
+            widget: "string"
+            required: false
+            hint: "Full URL, e.g. https://youtube.com/@ajwaorganics. Leave blank to hide the icon."
+
+          - label: "Contact Phone"
+            name: "contact.phone"
+            widget: "string"
+            required: false
+            hint: "Display format, e.g. +92 309 309 3535. Shown on the contact page and footer."
+
+          - label: "Contact Email"
+            name: "contact.email"
+            widget: "string"
+            required: false
+            hint: "e.g. support@ajwaorganics.pk. Shown on the contact page and footer — change here to update everywhere."
+
+          - label: "Contact Address"
+            name: "contact.address"
+            widget: "string"
+            required: false
+            hint: "Full street address shown on the contact page card."
+
+          - label: "Map Latitude"
+            name: "contact.mapLat"
+            widget: "number"
+            required: false
+            value_type: "float"
+            hint: "Latitude of the store pin on the contact page map and the checkout delivery map. e.g. 31.567289"
+
+          - label: "Map Longitude"
+            name: "contact.mapLng"
+            widget: "number"
+            required: false
+            value_type: "float"
+            hint: "Longitude of the store pin. e.g. 74.407582"
+
+          - label: "Order & Support Hours"
+            name: "hours"
+            widget: "list"
+            label_singular: "Hours Row"
+            hint: "Rows shown in the hours table on the contact page. Add, remove, or reorder freely."
+            fields:
+              - { label: "Label", name: "label", widget: "string", hint: "e.g. Monday – Saturday" }
+              - { label: "Value", name: "value", widget: "string", hint: "e.g. 9:00 AM – 9:00 PM" }
+
+  # ── BLOG ─────────────────────────────────────────────────────
+  # Schema defined, no content entries yet. Phase 2 fills this.
+  # ──────────────────────────────────────────────────────────────
+  - name: "blog"
+    label: "Blog Articles"
+    folder: "content/blog"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    description: "Publish educational articles about organic products. Each article supports both English and Urdu content."
+    fields:
+      - { label: "Title (English)",  name: "title_en",   widget: "string",   required: true }
+      - { label: "Title (Urdu)",     name: "title_ur",   widget: "string",   required: false }
+      - { label: "URL Slug",         name: "slug",       widget: "string",   required: true,  hint: "URL-safe, lowercase, hyphenated. e.g. how-to-tell-if-honey-is-real" }
+      - { label: "Publish Date",     name: "publishDate", widget: "datetime", required: true }
+      - { label: "Featured Image",   name: "featuredImage", widget: "image", required: false }
+      - { label: "Excerpt (English)", name: "excerpt_en", widget: "text",    required: true,  hint: "Short summary shown on the blog listing page." }
+      - { label: "Excerpt (Urdu)",   name: "excerpt_ur", widget: "text",    required: false }
+      - { label: "Body (English)",   name: "body",       widget: "markdown", required: true }
+      - { label: "Body (Urdu)",      name: "body_ur",    widget: "markdown", required: false }

@@ -1,0 +1,392 @@
+---
+permalink: /checkout.html
+---
+{% extends "base.njk" %}
+
+{% block title %}Checkout — Ajwa Organics{% endblock %}
+{% block description %}Complete your Ajwa Organics order. Pure honey and cold-pressed oils delivered fresh across Lahore.{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block canonical %}https://ajwaorganics.pk/checkout.html{% endblock %}
+
+{% block bodyTop %}
+<div class="co-toast" id="co-toast" role="status" aria-live="polite" hidden></div>
+{% endblock %}
+
+{% block headExtra %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="/assets/css/checkout.css">
+{% endblock %}
+
+{% block content %}
+
+<main id="main">
+
+  <!-- Progress Topbar -->
+  <div class="co-topbar">
+    <div class="container">
+      <nav class="co-progress" aria-label="Checkout progress">
+        <div class="co-step is-active" id="prog-1" aria-current="step">
+          <span class="co-step-num" aria-hidden="true">1</span>
+          <span class="co-step-label">Details</span>
+        </div>
+        <div class="co-divider" id="prog-div-1" aria-hidden="true"></div>
+        <div class="co-step" id="prog-2">
+          <span class="co-step-num" aria-hidden="true">2</span>
+          <span class="co-step-label">Delivery</span>
+        </div>
+        <div class="co-divider" id="prog-div-2" aria-hidden="true"></div>
+        <div class="co-step" id="prog-3">
+          <span class="co-step-num" aria-hidden="true">3</span>
+          <span class="co-step-label">Review</span>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Checkout Body -->
+  <div class="co-body container">
+
+    <!-- ================================================
+         MAIN — LEFT COLUMN (Steps)
+    ================================================ -->
+    <div class="co-main">
+
+      <!-- Mobile: Collapsible Summary Toggle -->
+      <button type="button" class="co-mobile-toggle" id="co-mobile-toggle" aria-expanded="false" aria-controls="co-mobile-summary">
+        <div class="co-mobile-toggle-left">
+          <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
+          <span id="co-toggle-label">Show order summary</span>
+        </div>
+        <div class="co-mobile-toggle-right">
+          <strong id="co-toggle-total">Rs. 0</strong>
+          <svg class="icon co-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+      </button>
+      <div class="co-mobile-summary" id="co-mobile-summary" hidden>
+        <!-- JS will clone sidebar content here -->
+      </div>
+
+      <!-- Empty cart banner (hidden by default) -->
+      <div class="co-empty-banner" id="co-empty-banner" hidden role="alert" aria-live="polite">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="1" fill="currentColor" stroke="none"/></svg>
+        <span>Add at least one product to your order before continuing.</span>
+      </div>
+
+      <!-- ——— STEP 1: Customer Information ——— -->
+      <div class="co-step-panel is-active" id="step-1" aria-labelledby="step1-title">
+        <div class="co-card">
+          <div class="co-card-header">
+            <p class="eyebrow">
+              <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+              Step 1 of 3
+            </p>
+            <h1 class="co-card-title" id="step1-title">Your Details</h1>
+            <p class="co-card-subtitle">We'll use this to confirm and coordinate your order.</p>
+          </div>
+
+          <div class="co-fields">
+            <div class="co-field-row">
+              <div class="co-field" id="field-name">
+                <label for="customer-name">Full Name <span class="co-required" aria-hidden="true">*</span></label>
+                <input type="text" id="customer-name" name="name" placeholder="e.g. Ahmed Ali" autocomplete="name" required aria-required="true" aria-describedby="err-name">
+                <span class="co-field-error" id="err-name" role="alert"></span>
+              </div>
+              <div class="co-field" id="field-phone">
+                <label for="customer-phone">Phone Number <span class="co-required" aria-hidden="true">*</span></label>
+                <input type="tel" id="customer-phone" name="phone" placeholder="03XX XXXXXXX" autocomplete="tel" required aria-required="true" aria-describedby="err-phone">
+                <span class="co-field-error" id="err-phone" role="alert"></span>
+              </div>
+            </div>
+            <div class="co-field" id="field-email">
+              <label for="customer-email">
+                Email
+                <span class="co-field-opt">Optional</span>
+              </label>
+              <input type="email" id="customer-email" name="email" placeholder="your@email.com" autocomplete="email" aria-describedby="err-email">
+              <span class="co-field-error" id="err-email" role="alert"></span>
+            </div>
+            <div class="co-field">
+              <label for="delivery-notes">
+                Delivery Notes
+                <span class="co-field-opt">Optional</span>
+              </label>
+              <textarea id="delivery-notes" name="notes" rows="3" placeholder="e.g. Near DHA Phase 5 gate, call on arrival, prefer evening delivery…"></textarea>
+            </div>
+          </div>
+
+          <div class="co-step-actions">
+            <a href="/products.html" class="btn btn--outline">
+              ← Back to Products
+            </a>
+            <button type="button" class="btn btn--primary" id="step1-next">
+              Delivery Location
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ——— STEP 2: Delivery Location ——— -->
+      <div class="co-step-panel" id="step-2" aria-labelledby="step2-title">
+        <div class="co-card">
+          <div class="co-card-header">
+            <p class="eyebrow">
+              <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+              Step 2 of 3
+            </p>
+            <h2 class="co-card-title" id="step2-title">Delivery Location</h2>
+            <p class="co-card-subtitle">Help us find you in Lahore — use GPS or drop a pin on the map.</p>
+          </div>
+
+          <!-- Location method tabs -->
+          <div class="co-loc-tabs" role="tablist" aria-label="Choose delivery location method">
+            <button type="button" role="tab" class="co-loc-tab is-active" id="tab-gps" aria-selected="true" aria-controls="panel-gps">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 4"/>
+              </svg>
+              Use My Location
+            </button>
+            <button type="button" role="tab" class="co-loc-tab" id="tab-map" aria-selected="false" aria-controls="panel-map">
+              <svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>
+              Pin on Map
+            </button>
+          </div>
+
+          <!-- GPS Panel -->
+          <div id="panel-gps" role="tabpanel" aria-labelledby="tab-gps" class="co-loc-panel is-active">
+            <p class="co-loc-hint">Tap the button below and allow location access. Works best on mobile.</p>
+            <button type="button" class="btn btn--primary" id="use-gps-btn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+              </svg>
+              Get My Location
+            </button>
+            <div class="co-gps-error" id="co-gps-error" hidden role="alert"></div>
+          </div>
+
+          <!-- Map Panel -->
+          <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" class="co-loc-panel" hidden>
+            <p class="co-loc-hint">Tap the map or drag the pin to your delivery address.</p>
+            <div id="delivery-map" class="co-map" role="application" aria-label="Select delivery location on map"></div>
+            <p class="co-map-hint">
+              <svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>
+              Tap anywhere on the map to place your delivery pin.
+            </p>
+          </div>
+
+          <!-- Location confirmed card (appears after either method) -->
+          <div class="co-loc-confirm" id="co-loc-confirm" hidden>
+            <div class="co-loc-confirm-inner">
+              <div class="co-loc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <div>
+                <p class="co-loc-confirm-title">Delivery location captured</p>
+                <p class="co-loc-confirm-sub">
+                  Coordinates: <span id="loc-lat">—</span>, <span id="loc-lng">—</span>
+                  &nbsp;·&nbsp;
+                  <a id="loc-maps-link" href="#" target="_blank" rel="noopener" class="co-maps-link">View on Google Maps ↗</a>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="co-step-actions">
+            <button type="button" class="btn btn--outline" id="step2-back">← Back</button>
+            <button type="button" class="btn btn--primary" id="step2-next">
+              Review Order
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ——— STEP 3: Review & Confirm ——— -->
+      <div class="co-step-panel" id="step-3" aria-labelledby="step3-title">
+        <div class="co-card">
+          <div class="co-card-header">
+            <p class="eyebrow">
+              <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+              Step 3 of 3
+            </p>
+            <h2 class="co-card-title" id="step3-title">Review Your Order</h2>
+            <p class="co-card-subtitle">Everything look right? Send your order to WhatsApp to complete the purchase.</p>
+          </div>
+
+          <div class="co-review">
+            <!-- Products -->
+            <div class="co-review-section">
+              <div class="co-review-section-header">
+                <h3>Products</h3>
+                <button type="button" class="co-review-edit" data-goto="sidebar" aria-label="Edit products">Edit</button>
+              </div>
+              <div id="review-items" class="co-review-items"></div>
+            </div>
+
+            <!-- Customer info -->
+            <div class="co-review-section">
+              <div class="co-review-section-header">
+                <h3>Customer Info</h3>
+                <button type="button" class="co-review-edit" data-goto="1" aria-label="Edit customer info">Edit</button>
+              </div>
+              <div id="review-customer" class="co-review-data"></div>
+            </div>
+
+            <!-- Delivery -->
+            <div class="co-review-section">
+              <div class="co-review-section-header">
+                <h3>Delivery</h3>
+                <button type="button" class="co-review-edit" data-goto="2" aria-label="Edit delivery">Edit</button>
+              </div>
+              <div id="review-delivery" class="co-review-data"></div>
+            </div>
+
+            <!-- Pricing summary -->
+            <div class="co-review-pricing" id="review-pricing"></div>
+          </div>
+
+          <div class="co-step-actions co-step-actions--confirm">
+            <button type="button" class="btn btn--outline" id="step3-back">← Back</button>
+            <button type="button" class="btn btn--confirm" id="confirm-btn">
+              <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
+              Confirm Order via WhatsApp
+            </button>
+          </div>
+
+          <p class="co-confirm-note">
+            <svg class="icon" aria-hidden="true"><use href="#icon-check-shield"></use></svg>
+            WhatsApp will open with your pre-filled order message ready to send.
+          </p>
+        </div>
+      </div>
+
+      <!-- ——— STEP 4: Success ——— -->
+      <div class="co-step-panel" id="step-4" aria-labelledby="step4-title">
+        <div class="co-card co-success-card">
+          <div class="co-success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <h2 class="co-success-title" id="step4-title">Order Sent!</h2>
+          <p class="co-success-sub">WhatsApp has opened with your complete order message pre-filled. Send it to confirm and our team will arrange your delivery.</p>
+
+          <div class="co-success-steps">
+            <div class="co-success-step">
+              <span class="co-success-step-num">1</span>
+              <span>Open WhatsApp and send the pre-filled message</span>
+            </div>
+            <div class="co-success-step">
+              <span class="co-success-step-num">2</span>
+              <span>Our team will confirm your order and delivery slot</span>
+            </div>
+            <div class="co-success-step">
+              <span class="co-success-step-num">3</span>
+              <span>Pure, fresh products delivered to your door</span>
+            </div>
+          </div>
+
+          <div class="co-success-ref">
+            Order reference: <strong id="success-ref">AO-——</strong>
+          </div>
+
+          <div class="co-success-actions">
+            <a href="/index.html" class="btn btn--outline">← Back to Homepage</a>
+            <a href="/products.html" class="btn btn--primary">Shop More Products</a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /co-main -->
+
+    <!-- ================================================
+         SIDEBAR — RIGHT COLUMN (Sticky Order Summary)
+    ================================================ -->
+    <aside class="co-sidebar" id="co-sidebar" aria-label="Order summary">
+      <div class="co-summary">
+
+        <div class="co-summary-head">
+          <h2 class="co-summary-title">Your Order</h2>
+          <span class="co-item-count" id="co-item-count">0 items</span>
+        </div>
+
+        <!-- Cart items rendered dynamically by checkout.js from the
+             shared cart (assets/js/cart.js). Only products the shopper
+             actually added on index.html / products.html appear here. -->
+        <div class="co-products" id="co-products"></div>
+
+        <!-- Shown instead of co-products when the cart is empty. -->
+        <div class="co-cart-empty" id="co-cart-empty" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
+          <p>Your cart is empty.</p>
+          <a href="/products.html" class="btn btn--outline btn--sm">Browse Products</a>
+        </div>
+
+        <a href="/products.html" class="co-add-more" id="co-add-more">+ Add another product</a>
+
+        <!-- Pricing breakdown -->
+        <div class="co-pricing">
+          <div class="co-price-row">
+            <span>Subtotal</span>
+            <span id="co-subtotal">Rs. 0</span>
+          </div>
+          <div class="co-price-row" id="co-delivery-row">
+            <span>Delivery</span>
+            <span id="co-delivery">Rs. {{ site.deliveryFee }}</span>
+          </div>
+          <div class="co-price-row co-price-row--free" id="co-free-row" hidden>
+            <span></span>
+            <span class="co-free-tag">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Free delivery
+            </span>
+          </div>
+          <div class="co-price-row co-price-row--total">
+            <span>Total</span>
+            <strong id="co-total">Rs. 0</strong>
+          </div>
+        </div>
+
+        <!-- Free delivery meter -->
+        <div class="co-fdm" id="co-fdm">
+          <div class="co-fdm-track">
+            <div class="co-fdm-fill" id="co-fdm-fill" style="width: 0%"></div>
+          </div>
+          <p class="co-fdm-label" id="co-fdm-label">Add <strong>Rs. {{ site.freeDeliveryThreshold | pkrComma }}</strong> more for free delivery</p>
+        </div>
+
+        <!-- Trust badges -->
+        <div class="co-trust">
+          <div class="co-trust-item">
+            <svg class="icon" aria-hidden="true"><use href="#icon-check-shield"></use></svg>
+            <span>Secure</span>
+          </div>
+          <div class="co-trust-item">
+            <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+            <span>Organic</span>
+          </div>
+          <div class="co-trust-item">
+            <svg class="icon" aria-hidden="true"><use href="#icon-truck"></use></svg>
+            <span>Lahore</span>
+          </div>
+          <div class="co-trust-item">
+            <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
+            <span>WhatsApp</span>
+          </div>
+        </div>
+
+      </div><!-- /co-summary -->
+    </aside><!-- /co-sidebar -->
+
+  </div><!-- /co-body -->
+</main>
+{% endblock %}{# /content #}
+
+{% block footExtra %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script type="module" src="/assets/js/checkout.js"></script>
+{% endblock %}

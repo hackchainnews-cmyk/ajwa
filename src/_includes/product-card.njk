@@ -1,0 +1,108 @@
+{#
+  product-card.njk
+  ================
+  Nunjucks macro — the single definition of what a product card looks like.
+  Used by both index.njk (featured products only) and products.njk (full catalog).
+
+    {% from "_includes/product-card.njk" import productCard %}
+    {{ productCard(product) }}
+
+  Image handling (two layers of defence):
+  ① Template: if product.image is truthy, render <img loading="lazy">; otherwise
+    render the SVG sprite icon directly. No broken-image icon ever appears in
+    normal flow.
+  ② Runtime: onerror on the <img> hides it and reveals the hidden icon-figure
+    fallback in case the uploaded file is missing or returns a 404 after publish.
+
+  The three original products (honey / coconut / mustard) have no image field —
+  they render their custom SVG illustrations from the sprite. New products added
+  via the CMS will have an uploaded image and will use the <img> path.
+#}
+
+{% macro productCard(product) %}
+  {# Determine whether any size is currently on sale (has an originalPrice). #}
+  {% set onSale = false %}
+  {% for s in product.sizes %}
+    {% if s.originalPrice %}{% set onSale = true %}{% endif %}
+  {% endfor %}
+
+  <article class="product-card reveal"
+    data-product="{{ product.name }}"
+    data-pid="{{ product.id }}"
+    data-category="{{ product.category }}">
+
+    <div class="product-media product-media--{{ product.id }}">
+
+      {# Badge: sale state takes priority over the product's own badge text. #}
+      {% if onSale %}
+        <span class="product-badge is-sale">Sale</span>
+      {% else %}
+        <span class="product-badge{% if product.badgeClass %} is-{{ product.badgeClass }}{% endif %}">{{ product.badge }}</span>
+      {% endif %}
+
+      {#
+        Visual fallback chain — three tiers, never blank:
+          1. product.image set and loads     → <img loading="lazy"> with onerror guard
+          2. product.image broken/missing    → onerror reveals product.icon (SVG sprite)
+          3. product.icon absent/unrecognised → generic icon-product-generic from sprite
+
+        The three original products (honey/coconut/mustard) have no image field and
+        hit tier 2 via their custom sprite icons. Any new CMS product without a photo
+        hits tier 3 via the generic jar icon — never a blank card.
+      #}
+      {% if product.image %}
+        <img
+          src="{{ product.image }}"
+          alt="{{ product.name }}"
+          class="product-img"
+          loading="lazy"
+          onerror="this.hidden=true;this.nextElementSibling.removeAttribute('hidden');">
+        <div class="icon-figure" hidden aria-hidden="true">
+          <svg class="icon"><use href="#{{ product.icon or 'icon-product-generic' }}"></use></svg>
+        </div>
+      {% else %}
+        <div class="icon-figure" aria-hidden="true">
+          <svg class="icon"><use href="#{{ product.icon or 'icon-product-generic' }}"></use></svg>
+        </div>
+      {% endif %}
+
+    </div>{# /product-media #}
+
+    <div class="product-body">
+      <h3>{{ product.name }}</h3>
+      <p>{{ product.description }}</p>
+
+      <div class="size-pills" role="group" aria-label="Select a size">
+        {% for s in product.sizes %}
+          <button
+            type="button"
+            class="size-pill"
+            aria-pressed="{{ 'true' if loop.first else 'false' }}"
+            data-size="{{ s.size }}"
+            data-price="{{ s.price | pkrComma }}"
+            {% if s.originalPrice %}data-original="{{ s.originalPrice | pkrComma }}"{% endif %}>{{ s.size }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="product-footer">
+        <div class="product-price">
+          <span class="label">Price</span>
+          <span class="amount">
+            <span class="price-original" hidden></span>
+            <span class="price-value">Rs. {{ product.sizes[0].price | pkrComma }}</span>
+          </span>
+        </div>
+        <div class="product-actions">
+          <a href="/checkout.html" class="btn btn--primary btn--sm buy-now-btn">
+            Buy Now <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+          </a>
+          <button type="button" class="btn-icon add-to-cart-btn" aria-label="Add {{ product.name }} to cart">
+            <svg class="icon icon-cart-default" aria-hidden="true"><use href="#icon-cart"></use></svg>
+            <svg class="icon icon-cart-added" aria-hidden="true"><use href="#icon-check-shield"></use></svg>
+          </button>
+        </div>
+      </div>
+    </div>{# /product-body #}
+
+  </article>
+{% endmacro %}

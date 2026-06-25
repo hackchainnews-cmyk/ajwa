@@ -1,0 +1,209 @@
+---
+permalink: /index.html
+---
+{% extends "base.njk" %}
+{% from "product-card.njk" import productCard %}
+
+{% block title %}Ajwa Organics — Raw Honey &amp; Cold-Pressed Oils, Delivered Across Lahore{% endblock %}
+
+{% block content %}
+<main id="main">
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">
+          <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+          Lahore's Own Organic Store
+        </p>
+        <h1 class="hero-title">
+          <span class="weight">Pure Honey,</span>
+          <span class="accent">Cold&#8209;Pressed Oils,</span>
+          <span class="weight">Delivered Fresh.</span>
+        </h1>
+        <p class="hero-sub">Raw wildflower honey and traditionally extracted coconut and mustard oil, made in small batches and delivered fresh across Lahore — no additives, no shortcuts.</p>
+        <div class="hero-ctas">
+          <a href="/products.html" class="btn btn--primary">
+            Shop All Products
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+          </a>
+          <a href="/index.html#promise" class="btn btn--outline">Our Promise</a>
+        </div>
+        <div class="trust-points">
+          <span class="trust-point"><svg class="icon" aria-hidden="true"><use href="#icon-check-shield"></use></svg>No Additives</span>
+          <span class="trust-point"><svg class="icon" aria-hidden="true"><use href="#icon-press"></use></svg>Cold-Pressed</span>
+          <span class="trust-point"><svg class="icon" aria-hidden="true"><use href="#icon-truck"></use></svg>Lahore Home Delivery</span>
+        </div>
+      </div>
+
+      {#
+        Hero visual: three fixed CSS slots — honey, coconut, mustard.
+        Each slot has its own grid-column, grid-row, and colour vars in
+        style.css (visual-card--honey / --coconut / --mustard). We do NOT
+        loop here. We look up each product by id so the display text
+        (name, badge, icon) stays a single source of truth in
+        content/products.json, while the layout itself stays fixed.
+      #}
+      {% set pHoney   = products | findById("honey") %}
+      {% set pCoconut = products | findById("coconut") %}
+      {% set pMustard = products | findById("mustard") %}
+
+      <div class="hero-visual reveal" aria-hidden="true">
+        <div class="visual-card visual-card--honey">
+          <div class="icon-figure"><svg class="icon"><use href="#{{ pHoney.icon }}"></use></svg></div>
+          <div>
+            <p class="visual-card-tag">{{ pHoney.badge }}</p>
+            <p class="visual-card-label">{{ pHoney.name }}</p>
+          </div>
+        </div>
+        <div class="visual-card visual-card--coconut">
+          <div class="icon-figure"><svg class="icon"><use href="#{{ pCoconut.icon }}"></use></svg></div>
+          <div>
+            <p class="visual-card-tag">{{ pCoconut.badge }}</p>
+            <p class="visual-card-label">{{ pCoconut.name }}</p>
+          </div>
+        </div>
+        <div class="visual-card visual-card--mustard">
+          <div class="icon-figure"><svg class="icon"><use href="#{{ pMustard.icon }}"></use></svg></div>
+          <div>
+            <p class="visual-card-tag">{{ pMustard.badge }}</p>
+            <p class="visual-card-label">{{ pMustard.name }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PRODUCTS — featured only
+       Loops products with featured: true from content/products.json.
+       The grid is CSS auto-flow (1/2/3 columns by breakpoint) — it
+       handles any count. No hardcoded count anywhere here or in CSS.
+  ============================================================ -->
+  <section class="products section" id="products">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">
+          <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+          Featured &amp; On Sale
+        </p>
+        <h2>Straight From Nature, Straight To You.</h2>
+        <p>A few favourites and current offers — see the full range on our products page.</p>
+      </div>
+
+      <div class="product-grid">
+        {% for product in products %}
+          {% if product.featured %}
+            {{ productCard(product) }}
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="products-more reveal">
+        <a href="/products.html" class="btn btn--outline">
+          See All Products <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       WHY AJWA ORGANICS
+  ============================================================ -->
+  <section class="promise section" id="promise">
+    <div class="container">
+      <div class="promise-intro reveal">
+        <p class="eyebrow">
+          <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+          Our Promise
+        </p>
+        <h2>Why Ajwa Organics?</h2>
+        <p>We believe in honest food, made the traditional way and delivered with care — no shortcuts, no compromises, just real goodness from the source.</p>
+        <a href="/our-story.html" class="btn btn--outline-light">
+          Read Our Story
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+        </a>
+      </div>
+
+      <div class="feature-grid reveal">
+        <div class="feature-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-honeycomb"></use></svg>
+          <h3>Pure &amp; Unfiltered</h3>
+          <p>No additives, no shortcuts — just what nature intended.</p>
+        </div>
+        <div class="feature-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-press"></use></svg>
+          <h3>Cold-Pressed Method</h3>
+          <p>Traditional extraction that protects every nutrient and flavour.</p>
+        </div>
+        <div class="feature-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-truck"></use></svg>
+          <h3>Fresh, Local Delivery</h3>
+          <p>Bottled in small batches and delivered fresh across Lahore.</p>
+        </div>
+        <div class="feature-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-chat"></use></svg>
+          <h3>WhatsApp Ordering</h3>
+          <p>Simple, personal ordering — message us and we'll take it from there.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       BLOG / PURITY GUIDE
+  ============================================================ -->
+  <section class="blog section" id="blog">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">
+          <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+          Purity Guide
+        </p>
+        <h2>Learn What You're Eating</h2>
+        <p>Real food knowledge from our latest guides.</p>
+      </div>
+
+      <div class="blog-grid">
+        <a href="/blog.html" class="blog-card reveal">
+          <div class="blog-thumb tone-a"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg></div>
+          <div class="blog-content">
+            <h3>How To Tell If Your Honey Is Real</h3>
+            <p>Simple tests and honest truths about the honey you bring home.</p>
+            <span class="blog-link">Coming Soon <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+          </div>
+        </a>
+        <a href="/blog.html" class="blog-card reveal">
+          <div class="blog-thumb tone-b"><svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg></div>
+          <div class="blog-content">
+            <h3>Cold-Pressed vs. Refined Oil: What Pakistani Kitchens Should Know</h3>
+            <p>Understand the difference, and why it matters for your family's health.</p>
+            <span class="blog-link">Coming Soon <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FINAL CTA
+  ============================================================ -->
+  <section class="cta-band" id="order">
+    <div class="container reveal">
+      <h2>Ready To Order Pure?</h2>
+      <p>Bring nature's finest home — pure, unfiltered, and made the way it should be.</p>
+      <div class="cta-band-actions">
+        <a href="/products.html" class="btn btn--outline">Browse All Products</a>
+        <a href="/checkout.html" class="btn btn--primary">
+          <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
+          Order on WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+{% endblock %}

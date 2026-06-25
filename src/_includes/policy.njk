@@ -1,0 +1,90 @@
+{% extends "base.njk" %}
+
+{% block title %}{{ title }} — Ajwa Organics{% endblock %}
+{% block description %}{{ description }}{% endblock %}
+{% block canonical %}https://ajwaorganics.pk/{{ slug }}.html{% endblock %}
+{% block ogUrl %}https://ajwaorganics.pk/{{ slug }}.html{% endblock %}
+{% block ogTitle %}{{ title }} — Ajwa Organics{% endblock %}
+{% block ogDescription %}{{ description }}{% endblock %}
+{% block twTitle %}{{ title }} — Ajwa Organics{% endblock %}
+{% block twDescription %}{{ description }}{% endblock %}
+
+{% block content %}
+<main id="main">
+
+  <!-- ============================================================
+       PAGE BANNER
+  ============================================================ -->
+  <section class="page-banner">
+    <div class="container reveal">
+      <p class="eyebrow">
+        <svg class="icon" aria-hidden="true"><use href="#{{ bannerIcon }}"></use></svg>
+        Customer Care
+      </p>
+      <h1>{{ title }}</h1>
+      <p>{{ bannerSubtitle }}</p>
+      <p class="page-banner-crumb">
+        <a href="/index.html">Home</a><span>/</span>{{ title }}
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       POLICY CONTENT
+       TOC from frontmatter; body sections from content/*.md body;
+       contact card shared here so it never needs repeating per-page.
+  ============================================================ -->
+  <section class="policy-section section--tight">
+    <div class="container">
+      <div class="policy-layout">
+
+        <nav class="policy-toc" aria-label="Sections on this page">
+          <h2>On This Page</h2>
+          <ol>
+            {% for item in toc %}
+            <li><a href="#{{ item.id }}">{{ item.label }}</a></li>
+            {% endfor %}
+          </ol>
+        </nav>
+
+        <div class="policy-body">
+          <span class="policy-updated">
+            <svg class="icon" aria-hidden="true" style="width:14px;height:14px"><use href="#icon-check-shield"></use></svg>
+            {{ policyTag }}
+          </span>
+
+          {{ content | safe }}
+
+          <div class="policy-contact-card">
+            <h3>Contact Us</h3>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-mail"></use></svg><a href="mailto:support@ajwaorganics.pk">support@ajwaorganics.pk</a></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-phone"></use></svg><a href="tel:+923093093535">+92 309 309 3535</a></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg><span>Canal Bank Road, Muslim Abad, Mughal Pura, Lahore</span></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FINAL CTA
+  ============================================================ -->
+  <section class="cta-band" id="order">
+    <div class="container reveal">
+      <h2>Ready To Order Pure?</h2>
+      <p>Bring nature's finest home — pure, unfiltered, and made the way it should be.</p>
+      <div class="cta-band-actions">
+        <a href="/products.html" class="btn btn--outline">Browse All Products</a>
+        <a href="/checkout.html" class="btn btn--primary">
+          <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
+          Order on WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+{% endblock %}

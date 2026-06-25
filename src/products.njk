@@ -1,0 +1,80 @@
+---
+permalink: /products.html
+---
+{% extends "base.njk" %}
+{% from "product-card.njk" import productCard %}
+
+{% block title %}All Products — Ajwa Organics{% endblock %}
+{% block description %}Shop the full range of Ajwa Organics products — raw wildflower honey and cold-pressed coconut and mustard oil, delivered across Lahore.{% endblock %}
+{% block canonical %}https://ajwaorganics.pk/products.html{% endblock %}
+{% block ogUrl %}https://ajwaorganics.pk/products.html{% endblock %}
+{% block ogTitle %}All Products — Ajwa Organics{% endblock %}
+{% block ogDescription %}Shop the full range of Ajwa Organics products — raw wildflower honey and cold-pressed coconut and mustard oil, delivered across Lahore.{% endblock %}
+{% block twTitle %}All Products — Ajwa Organics{% endblock %}
+{% block twDescription %}Shop the full range of Ajwa Organics products — raw wildflower honey and cold-pressed coconut and mustard oil, delivered across Lahore.{% endblock %}
+
+{% block content %}
+<main id="main">
+
+  <!-- ============================================================
+       CATALOG HEADER
+  ============================================================ -->
+  <section class="catalog-hero section">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">
+          <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+          Full Range
+        </p>
+        <h1>All Products</h1>
+        <p>Everything we make — raw, pure, and honestly sourced. Choose your size and order directly on WhatsApp.</p>
+      </div>
+
+      <!--
+        Category filter pills — derived from distinct `category` values in
+        content/products.json via the `uniqueCategories` filter in .eleventy.js.
+        Adding a new category via CMS creates its pill automatically on next build.
+      -->
+      <div class="catalog-filters reveal" role="group" aria-label="Filter by category">
+        <button type="button" class="catalog-filter is-active" data-filter="all">All</button>
+        {% for cat in products | uniqueCategories %}
+          <button type="button" class="catalog-filter" data-filter="{{ cat }}">{{ cat | categoryLabel }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PRODUCT GRID — all products
+       Same .product-grid class as the homepage. CSS auto-flow grid
+       handles any count; no separate or rigid grid rule here.
+  ============================================================ -->
+  <section class="products section">
+    <div class="container">
+      <div class="product-grid">
+        {% for product in products %}
+          {{ productCard(product) }}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FINAL CTA
+  ============================================================ -->
+  <section class="cta-band">
+    <div class="container reveal">
+      <h2>Ready To Order Pure?</h2>
+      <p>Bring nature's finest home — pure, unfiltered, and made the way it should be.</p>
+      <div class="cta-band-actions">
+        <a href="/index.html" class="btn btn--outline">Back to Home</a>
+        <a href="/checkout.html" class="btn btn--primary">
+          <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
+          Order on WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+{% endblock %}

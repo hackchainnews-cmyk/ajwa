@@ -1,0 +1,78 @@
+{
+  "products": [
+    {
+      "id": "honey",
+      "name": "Raw Wildflower Honey",
+      "description": "Unfiltered, unheated honey gathered from wildflower meadows across Punjab \u2014 pure and naturally raw.",
+      "badge": "Best Seller",
+      "badgeClass": "honey",
+      "icon": "icon-honey-jar",
+      "category": "honey",
+      "inStock": true,
+      "featured": true,
+      "sizes": [
+        {
+          "size": "250g",
+          "price": 850,
+          "originalPrice": 950
+        },
+        {
+          "size": "500g",
+          "price": 1600,
+          "originalPrice": 1800
+        },
+        {
+          "size": "1kg",
+          "price": 3000,
+          "originalPrice": 3400
+        }
+      ]
+    },
+    {
+      "id": "coconut",
+      "name": "Pure Coconut Oil",
+      "description": "Extracted from fresh coconut using a slow cold-press method that locks in natural aroma and nutrients.",
+      "badge": "Cold-Pressed",
+      "badgeClass": "coconut",
+      "icon": "icon-coconut-oil",
+      "category": "oil",
+      "inStock": true,
+      "featured": true,
+      "sizes": [
+        {
+          "size": "250ml",
+          "price": 650
+        },
+        {
+          "size": "500ml",
+          "price": 1200
+        },
+        {
+          "size": "1L",
+          "price": 2200
+        }
+      ]
+    },
+    {
+      "id": "mustard",
+      "name": "Pure Mustard Oil",
+      "description": "Traditionally pressed from premium mustard seed for a bold, pure flavour with nothing else added.",
+      "badge": "Farm Fresh",
+      "badgeClass": "mustard",
+      "icon": "icon-mustard-oil",
+      "category": "oil",
+      "inStock": true,
+      "featured": false,
+      "sizes": [
+        {
+          "size": "500ml",
+          "price": 950
+        },
+        {
+          "size": "1L",
+          "price": 1800
+        }
+      ]
+    }
+  ]
+}
